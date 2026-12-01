@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+artifacts/
+outputs/
+checkpoints/
+data/
+*.pt
+*.pth
+*.log
+
+# Local secrets and large release assets stay outside source history.
+.env
+.env.*
+*.pem
+*.key
+*.zip
+*.tar
+*.tar.gz
+release-assets/
+.DS_Store

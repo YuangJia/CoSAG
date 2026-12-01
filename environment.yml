@@ -1,0 +1,26 @@
+name: cosag
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - setuptools
+  - wheel
+  - ninja
+  - pytorch=2.5.1
+  - torchvision=0.20.1
+  - pytorch-cuda=11.8
+  - numpy
+  - scipy
+  - scikit-learn
+  - opencv
+  - pillow
+  - matplotlib
+  - tqdm
+  - plyfile
+  - pip:
+      - open-clip-torch
+      - mediapy
+      - jaxtyping
