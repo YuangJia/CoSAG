@@ -6,7 +6,7 @@ CoSAG builds compact, open-vocabulary semantic fields on frozen 3D Gaussian
 geometry. Spatially grounded anchors share semantic features across Gaussians,
 while predictive binding coding reduces the storage of their assignments.
 
-[Project page source](docs/index.html) · [中文使用说明](docs/USAGE.zh-CN.md) ·
+[Paper](https://arxiv.org/abs/2607.10237) · [Project page source](docs/index.html) · [中文使用说明](docs/USAGE.zh-CN.md) ·
 [Teatime release guide](docs/TEATIME.md)
 
 ### Release status
@@ -144,5 +144,15 @@ research restrictions; this repository does **not** grant a blanket MIT or
 commercial-use license. See [third-party notes](THIRD_PARTY_NOTICES.md).
 Dataset and pretrained-model terms are separate from code licensing.
 
-The approved paper link, author list, citation, and first downloadable release
-will be added after confirmation. See the [publication checklist](docs/RELEASE_CHECKLIST.md).
+See the [publication checklist](docs/RELEASE_CHECKLIST.md) for the Teatime release.
+
+### Citation
+
+```bibtex
+@article{jia2026cosag,
+  title={CoSAG: Compact Semantic Anchor Gaussians via Training-Free Rate-Distortion Coding},
+  author={Jia, Yuang and Wang, Jinlong and Lin, Junhong and Dai, Ruiting and Gao, Wei},
+  journal={arXiv preprint arXiv:2607.10237},
+  year={2026}
+}
+```

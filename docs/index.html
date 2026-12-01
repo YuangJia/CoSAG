@@ -23,12 +23,14 @@
     <section class="hero" aria-labelledby="hero-title">
       <p class="eyebrow">Open-vocabulary 3D scene understanding</p>
       <h1 id="hero-title">Rich semantics.<br><span>A compact footprint.</span></h1>
-      <p class="paper-title">CoSAG: Compact Semantic Anchor Gaussians</p>
+      <p class="paper-title">CoSAG: Compact Semantic Anchor Gaussians via Training-Free Rate-Distortion Coding</p>
+      <p class="small">Yuang Jia, Jinlong Wang, Junhong Lin, Ruiting Dai, Wei Gao</p>
       <p class="lead">Share semantic features through spatial anchors. Compress the
         connections. Query a frozen Gaussian scene without storing a full
         language feature for every Gaussian.</p>
       <div class="actions">
         <a class="button" href="https://github.com/YuangJia/CoSAG">Explore the code</a>
+        <a class="button secondary" href="https://arxiv.org/abs/2607.10237">Read the paper</a>
         <a class="button secondary" href="#teatime">Teatime release status</a>
       </div>
       <p class="small">SAM/CLIP construction · Shared semantic anchors · Predictive binding coding</p>
@@ -100,6 +102,15 @@ conda activate cosag</code></pre>
       <p class="note">The default research evaluator reconstructs 512-D features.
         Fixed-threshold and per-object best-threshold IoU are reported separately.
         Only load trusted PyTorch checkpoints.</p>
+    </section>
+    <section id="citation" aria-labelledby="citation-title">
+      <h2 id="citation-title">Citation</h2>
+      <pre><code>@article{jia2026cosag,
+  title={CoSAG: Compact Semantic Anchor Gaussians via Training-Free Rate-Distortion Coding},
+  author={Jia, Yuang and Wang, Jinlong and Lin, Junhong and Dai, Ruiting and Gao, Wei},
+  journal={arXiv preprint arXiv:2607.10237},
+  year={2026}
+}</code></pre>
     </section>
   </main>
   <footer><span class="wordmark">CoSAG<span aria-hidden="true">.</span></span>

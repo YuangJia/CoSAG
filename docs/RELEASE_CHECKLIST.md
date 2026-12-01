@@ -3,7 +3,7 @@
 ## Repository
 
 - [ ] Confirm access to `YuangJia/CoSAG` and inspect its branches before pushing.
-- [ ] Confirm author list, final paper title/link, venue, and citation.
+- [x] Verify the arXiv title, author list, link, and citation.
 - [ ] Confirm original-code licensing and inventory upstream licenses.
 - [ ] Resolve nested repositories in `submodules/`: use pinned Git submodules
       with `.gitmodules`, or vendor permitted source with its notices. Do not
@@ -24,7 +24,8 @@
 ## Website
 
 - [ ] Review `docs/index.html` on mobile and desktop.
-- [ ] Add approved paper visuals, author list, and citation.
+- [x] Add the author list and citation.
+- [ ] Add approved paper visuals.
 - [ ] In GitHub Settings → Pages, select GitHub Actions as publishing source.
 - [ ] Run the Pages workflow and verify the returned deployment URL.
 - [ ] Add the verified URL to README and the repository description.
