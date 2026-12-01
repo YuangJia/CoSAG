@@ -31,7 +31,7 @@
       <div class="actions">
         <a class="button" href="https://github.com/YuangJia/CoSAG">Explore the code</a>
         <a class="button secondary" href="https://arxiv.org/abs/2607.10237">Read the paper</a>
-        <a class="button secondary" href="#teatime">Teatime release status</a>
+        <a class="button secondary" href="#teatime">Teatime example</a>
       </div>
       <p class="small">SAM/CLIP construction · Shared semantic anchors · Predictive binding coding</p>
     </section>
@@ -69,27 +69,23 @@
     </section>
     <section id="teatime" class="release" aria-labelledby="teatime-title">
       <div>
-        <p class="eyebrow">Reproducible scene package</p>
-        <h2 id="teatime-title">Start with Teatime.</h2>
-        <p>One scene, its original cameras, and a matched pair of RGB and semantic
-          checkpoints. Designed as a focused entry point to the released pipeline.</p>
-        <p class="status">Release in preparation</p>
-        <p class="small">Downloads will be linked after pairing, evaluation,
-          redistribution permissions, and checksums are verified.</p>
-        <a class="text-link" href="TEATIME.md">Read the release specification</a>
+        <p class="eyebrow">LERF-OVS</p>
+        <h2 id="teatime-title">Teatime</h2>
+        <p>Run an open-vocabulary query on the Teatime scene using the original
+          calibrated images and a paired RGB checkpoint and CoSAG field.</p>
+        <a class="text-link" href="https://github.com/YuangJia/CoSAG#quick-start">View the quick start</a>
       </div>
-      <div class="asset-list" aria-label="Planned Teatime assets">
-        <div><strong>Scene data</strong><span>RGB images and COLMAP reconstruction</span></div>
+      <div class="asset-list" aria-label="Teatime inputs">
+        <div><strong><a href="https://github.com/minghanqin/LangSplat#datasets">LERF-OVS data</a></strong><span>RGB images, COLMAP reconstruction, and benchmark annotations</span></div>
         <div><strong>RGB checkpoint</strong><span>Frozen geometry used during semantic encoding</span></div>
-        <div><strong>CoSAG artifact</strong><span>Packed anchor tables and Gaussian bindings</span></div>
-        <div><strong>Evaluation &amp; provenance</strong><span>Annotations, settings, hashes, and code revision</span></div>
+        <div><strong>CoSAG field</strong><span>Packed anchor tables and Gaussian bindings</span></div>
       </div>
     </section>
     <section id="start" aria-labelledby="start-title">
       <p class="eyebrow">Get started</p>
-      <h2 id="start-title">A small set of explicit steps.</h2>
-      <p>Use the repository root and a Linux CUDA environment. Install the local
-        extensions, then evaluate a verified scene/checkpoint pair.</p>
+      <h2 id="start-title">Installation</h2>
+      <p>Create the environment on Linux with an NVIDIA GPU and CUDA 11.8.
+        Follow the installation guide to build the local CUDA extensions.</p>
       <div class="code-title">Environment setup</div>
       <pre><code>git clone https://github.com/YuangJia/CoSAG.git
 cd CoSAG

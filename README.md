@@ -1,27 +1,24 @@
-# CoSAG
+# CoSAG: Compact Semantic Anchor Gaussians via Training-Free Rate-Distortion Coding
 
-## Compact Semantic Anchor Gaussians
+Yuang Jia, Jinlong Wang, Junhong Lin, Ruiting Dai, and Wei Gao
 
-CoSAG builds compact, open-vocabulary semantic fields on frozen 3D Gaussian
-geometry. Spatially grounded anchors share semantic features across Gaussians,
-while predictive binding coding reduces the storage of their assignments.
+[Paper](https://arxiv.org/abs/2607.10237) · [Project Page Source](docs/index.html) ·
+[Teatime Setup](docs/TEATIME.md) · [中文使用说明](docs/USAGE.zh-CN.md)
 
-[Paper](https://arxiv.org/abs/2607.10237) · [Project page source](docs/index.html) · [中文使用说明](docs/USAGE.zh-CN.md) ·
-[Teatime release guide](docs/TEATIME.md)
+This repository contains the official implementation of CoSAG. CoSAG constructs
+open-vocabulary semantic fields on frozen 3D Gaussian geometry without
+scene-specific semantic training. It shares features through spatial anchors
+and compresses the Gaussian-to-anchor bindings using spatial and cross-level
+prediction.
 
-### Release status
-
-This repository contains the SAM/CLIP construction and compression pipeline,
-LERF-OVS evaluation, and rendered 3D-OVS evaluation. The static project page is
-in `docs/`. A paired Teatime data/checkpoint release is being prepared.
-**No verified Teatime download is published yet.**
-
-### Installation
+## Installation
 
 Use Linux, an NVIDIA GPU, a CUDA 11.8 toolkit, and a compatible C++ compiler.
-Run from the repository root:
+Clone the repository and create the Conda environment:
 
 ```bash
+git clone https://github.com/YuangJia/CoSAG.git
+cd CoSAG
 conda env create -f environment.yml
 conda activate cosag
 ```
@@ -39,24 +36,36 @@ python -m pip install --no-build-isolation \
   ./submodules/efficient-langsplat-rasterization
 ```
 
-Use the feature rasterizer from this checkout, not one installed by another
-3DGS project. OpenCLIP downloads its pretrained weights on first use.
-SAM weights are needed only to regenerate the SAM/CLIP features.
+Use the feature rasterizer from this checkout. OpenCLIP loads pretrained
+weights on first use. A SAM checkpoint is required only for feature extraction.
 
-### Teatime: run a text query
+## Prepare Datasets
 
-This is the planned release layout, not an existing download:
+Obtain the Teatime scene and annotations from
+[LangSplat's LERF-OVS dataset](https://github.com/minghanqin/LangSplat#datasets).
+Use the COLMAP reconstruction and image filenames from the same scene
+distribution. Organize the files as follows:
 
 ```text
-data/teatime/images/
-data/teatime/sparse/0/
-data/lerf_ovs/label/teatime/
-checkpoints/teatime/chkpnt30000.pth
-artifacts/teatime/cosag.pt
+data/
+├── teatime/
+│   ├── images/
+│   └── sparse/0/
+└── lerf_ovs/label/teatime/
 ```
 
-Once you have the scene and the checkpoint pair, no annotations or SAM caches
-are needed for a query preview:
+For other scenes, use a COLMAP reconstruction and a pretrained RGB checkpoint
+in the [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting)
+format. See [Teatime Setup](docs/TEATIME.md) for file details.
+
+## Quick Start
+
+Place the RGB checkpoint at `checkpoints/teatime/chkpnt30000.pth` and its paired
+CoSAG field at `artifacts/teatime/cosag.pt`. Use the exact RGB checkpoint used
+to encode the field, since decoding reconstructs the binding order from its
+Gaussian coordinates. Only load PyTorch files from sources you trust.
+
+Render a text query without annotations or per-view SAM/CLIP features:
 
 ```bash
 python demo.py \
@@ -66,11 +75,44 @@ python demo.py \
   --output outputs/teatime/teapot.png
 ```
 
-The demo writes a PNG with the selected pixels overlaid on the source view.
+The output is a PNG showing the selected pixels on the source view.
 
-### Teatime: evaluate on LERF-OVS
+## Construct a Semantic Field
 
-For quantitative evaluation, obtain the LERF-OVS annotations as well:
+**1. Extract SAM/CLIP features.** Place the SAM ViT-H checkpoint in
+`checkpoints/` and run:
+
+```bash
+python preprocess.py --dataset_path data/teatime \
+  --sam_ckpt_path checkpoints/sam_vit_h_4b8939.pth
+```
+
+**2. Construct the semantic anchors.** Encode all three levels using the same
+RGB checkpoint:
+
+```bash
+mkdir -p artifacts/teatime
+for level in 1 2 3; do
+  python encode.py -s data/teatime --feature_level "$level" \
+    --start_checkpoint checkpoints/teatime/chkpnt30000.pth \
+    --out "artifacts/teatime/l${level}.pt"
+done
+```
+
+**3. Pack the field.** The levels and PCA ranks are ordered from fine to coarse:
+
+```bash
+python pack.py \
+  --levels artifacts/teatime/l1.pt artifacts/teatime/l2.pt artifacts/teatime/l3.pt \
+  --checkpoint checkpoints/teatime/chkpnt30000.pth \
+  --ranks 16,32,128 --out artifacts/teatime/cosag.pt
+```
+
+## Evaluation
+
+### LERF-OVS
+
+Run rendered segmentation and localization on Teatime:
 
 ```bash
 python evaluate.py \
@@ -81,72 +123,22 @@ python evaluate.py \
   --dataset_name teatime --output_path outputs/teatime
 ```
 
-The semantic artifact must be paired with the **exact RGB checkpoint** used at
-encoding. Morton order is reconstructed from its Gaussian coordinates. Another
-checkpoint with the same scene name is not interchangeable.
-Only load trusted `.pt`/`.pth` files: the entry points use PyTorch pickle loading.
+The evaluator reports localization accuracy, fixed-threshold mIoU, and
+per-object best-threshold mIoU separately.
 
-### Construct a semantic field
+### 3D-OVS
 
-Prepare a COLMAP scene and a compatible pretrained RGB checkpoint:
+Use `evaluate_3dovs.py` for rendered segmentation. It evaluates the coarse level
+of the packed field. See the [evaluation commands](docs/USAGE.zh-CN.md#3d-ovs-评测).
 
-```bash
-python preprocess.py --dataset_path data/teatime \
-  --sam_ckpt_path checkpoints/sam_vit_h_4b8939.pth
+## Acknowledgments
 
-mkdir -p artifacts/teatime
-for level in 1 2 3; do
-  python encode.py -s data/teatime --feature_level "$level" \
-    --start_checkpoint checkpoints/teatime/chkpnt30000.pth \
-    --out "artifacts/teatime/l${level}.pt"
-done
+We build on 3D Gaussian Splatting, LangSplat, SAM, and OpenCLIP. See
+[Third-Party Notices](THIRD_PARTY_NOTICES.md) for attribution and licensing.
 
-python pack.py \
-  --levels artifacts/teatime/l1.pt artifacts/teatime/l2.pt artifacts/teatime/l3.pt \
-  --checkpoint checkpoints/teatime/chkpnt30000.pth \
-  --ranks 16,32,128 --out artifacts/teatime/cosag.pt
-```
+## Citation
 
-Level order is fine-to-coarse (`1,2,3`), with PCA ranks `16,32,128`.
-Parent reconstruction is lossy in assignment space. Morton ordering and LZMA
-are lossless.
-
-### Evaluation scope
-
-`evaluate.py` separately reports fixed-threshold IoU, per-object best-threshold
-IoU, and localization accuracy. Per-object best thresholds use ground truth:
-they are an oracle diagnostic, not a deployable selection rule.
-`evaluate_3dovs.py` evaluates rendered segmentation on 3D-OVS, not the direct
-3D object-selection protocol.
-
-The default renderer reconstructs 512-D anchor features. Its timing is not
-interchangeable with a separately compiled low-dimensional deployment renderer.
-The SAM/CLIP semantic construction path does not train a neural field.
-RGB geometry pretraining is a separate step.
-
-### Project structure
-
-| Entry | Purpose |
-|---|---|
-| `preprocess.py` | SAM/CLIP feature extraction |
-| `encode.py` | Single-level lifting and anchor construction |
-| `pack.py`, `cosag/codec.py` | Three-level compression and serialization |
-| `demo.py`, `evaluate.py` | Label-free text query demo and LERF-OVS metrics |
-| `evaluate_3dovs.py` | 3D-OVS rendered queries |
-| `docs/` | Project website and release guides |
-
-### Attribution and licensing
-
-This implementation includes components derived from 3D Gaussian Splatting,
-LangSplat-family implementations, SAM, and other dependencies. Preserve existing
-copyright headers and licenses. Some bundled components have non-commercial
-research restrictions; this repository does **not** grant a blanket MIT or
-commercial-use license. See [third-party notes](THIRD_PARTY_NOTICES.md).
-Dataset and pretrained-model terms are separate from code licensing.
-
-See the [publication checklist](docs/RELEASE_CHECKLIST.md) for the Teatime release.
-
-### Citation
+If you use CoSAG in your research, please cite:
 
 ```bibtex
 @article{jia2026cosag,

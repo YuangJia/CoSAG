@@ -19,7 +19,7 @@
 - [ ] Prepare the layout in `TEATIME.md`, keeping data out of Git history.
 - [ ] Record provenance, code commit, sizes, SHA-256 hashes, and evaluator settings.
 - [ ] Upload permitted assets and validate fresh downloads.
-- [ ] Replace preparation notices with verified links and results.
+- [ ] Add verified asset links and results to the README and project page.
 
 ## Website
 
@@ -31,4 +31,3 @@
 - [ ] Add the verified URL to README and the repository description.
 
 The workflow assumes the publication branch is `main`. Confirm before pushing.
-Draft pages do not advertise unpublished checkpoints as downloadable.
